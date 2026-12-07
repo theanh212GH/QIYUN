@@ -1,0 +1,19 @@
+{
+  "name": "QIYUN 起运 — Japanese Academy",
+  "short_name": "QIYUN 起运",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f4",
+  "theme_color": "#172b35",
+  "description": "Chương trình học tiếng Nhật cá nhân 365 ngày.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
