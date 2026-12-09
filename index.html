@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#172b35">
-  <meta name="description" content="QIYUN 起运 V2 — Chương trình học tiếng Nhật cá nhân hóa 365 ngày đồng bộ đa thiết bị">
+  <meta name="description" content="QIYUN 起运 V2 — Chương trình học tiếng Nhật cá nhân hóa 365 ngày">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <title>QIYUN 起运 · Japanese Academy V2</title>
   <style>
-    :root{--ink:#172b35;--gold:#e9c98e;--muted:#64748b;--paper:#f5f6f4;--card:#fff;--line:#e2e8f0;--green:#247b60;--blue:#1d4ed8}
+    :root{--ink:#172b35;--gold:#e9c98e;--muted:#64748b;--paper:#f5f6f4;--card:#fff;--line:#e2e8f0;--green:#247b60}
     *{box-sizing:border-box}
     body{margin:0;background:var(--paper);color:#1c292e;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     header{background:var(--ink);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}
@@ -93,40 +93,27 @@
 </header>
 
 <main>
-  <!-- ĐĂNG NHẬP / ĐĂNG KÝ -->
-  <section class="panel" id="authCard">
-    <h3>🔐 Tài khoản học tập</h3>
-    <p class="muted">Dùng cùng một email trên máy tính và iPhone để đồng bộ tiến độ, ghi chú và kết quả kiểm tra.</p>
-    <input id="email" type="email" autocomplete="email" placeholder="Email của bạn">
-    <input id="password" type="password" autocomplete="current-password" placeholder="Mật khẩu (tối thiểu 6 ký tự)">
-    <div class="row">
-      <button class="primary" id="loginBtn">Đăng nhập</button>
-      <button class="secondary" id="signupBtn">Đăng ký mới</button>
-    </div>
-    <button class="secondary" id="resetBtn">Quên mật khẩu? Gửi email đặt lại</button>
-    <div id="authMsg" class="status" aria-live="polite">Nhập email và mật khẩu để bắt đầu.</div>
-  </section>
-
-  <!-- ĐẶT LẠI MẬT KHẨU -->
+  <!-- ĐẶT LẠI MẬT KHẨU (chỉ hiện khi bấm link từ email) -->
   <section class="panel hidden" id="recoveryCard">
     <h3>🔑 Đặt lại mật khẩu mới</h3>
-    <p class="muted">Nhập mật khẩu mới cho tài khoản QIYUN của bạn.</p>
+    <p class="muted">Nhập mật khẩu mới cho tài khoản đồng bộ QIYUN của bạn.</p>
     <input id="newPassword" type="password" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)">
     <button class="primary" id="updatePassBtn">Lưu mật khẩu mới</button>
     <div id="recoveryMsg" class="status" aria-live="polite"></div>
   </section>
 
-  <!-- ỨNG DỤNG CHÍNH -->
-  <section id="app" class="hidden">
-    <div class="panel">
+  <!-- ỨNG DỤNG CHÍNH: VÀO HỌC NGAY KHÔNG CẦN ĐĂNG NHẬP -->
+  <section id="app">
+    <div class="panel" style="padding:10px 14px">
       <div class="row-between">
         <div>
-          <span class="muted">Tài khoản:</span> <b id="userEmail"></b>
-          <div class="muted" id="syncState">Chưa đồng bộ</div>
+          <b id="userEmail" style="font-size:13px">Học trực tiếp trên máy</b>
+          <div class="muted" id="syncState">Tiến độ tự động lưu trên thiết bị này</div>
         </div>
-        <div class="row" style="flex:0 0 auto;min-width:190px">
-          <button class="icon-btn" id="syncBtn">🔄 Đồng bộ</button>
-          <button class="icon-btn" id="logoutBtn">Đăng xuất</button>
+        <div class="row" style="flex:0 0 auto;min-width:150px">
+          <button class="icon-btn" id="openSyncTabBtn">☁️ Sao lưu / Đồng bộ</button>
+          <button class="icon-btn hidden" id="syncBtn">🔄 Đồng bộ</button>
+          <button class="icon-btn hidden" id="logoutBtn">Đăng xuất</button>
         </div>
       </div>
       <div id="migrationBanner" class="banner-ok hidden"></div>
@@ -225,7 +212,7 @@
         <div id="quizFeedback" class="feedback hidden"></div>
         <button class="secondary" id="gradeBtn">Chấm câu trả lời</button>
 
-        <h4 style="margin-top:16px">Ghi chú cá nhân (đồng bộ theo ngày)</h4>
+        <h4 style="margin-top:16px">Ghi chú cá nhân</h4>
         <textarea id="notesInput" placeholder="Ghi lại từ mới, câu tự viết hoặc điểm cần ôn..."></textarea>
         <div class="row">
           <button class="secondary" id="saveNotesBtn">Lưu ghi chú</button>
@@ -251,31 +238,46 @@
       </div>
     </section>
 
-    <!-- TAB 4: TIẾN ĐỘ & SAO LƯU -->
+    <!-- TAB 4: TIẾN ĐỘ, SAO LƯU & ĐỒNG BỘ TÙY CHỌN -->
     <section id="progress" class="view hidden">
       <div class="panel">
-        <h3>Hồ sơ học tập &amp; Đồng bộ</h3>
+        <h3>Hồ sơ học tập</h3>
         <p>Tiến độ hoàn thành: <b id="pCompleted">0 / 365</b></p>
         <p>Số lượt kiểm tra đã lưu: <b id="pQuizzes">0 lượt</b></p>
         <p class="muted">Thời gian chương trình: <b>06/12/2026</b> đến <b>05/12/2027</b>. Định hướng JLPT N5–N1 làm thước đo năng lực.</p>
       </div>
+
+      <div class="panel">
+        <h4>Sao lưu &amp; Chuyển dữ liệu giữa các máy (.json)</h4>
+        <p class="muted">Cách nhanh nhất để giữ dữ liệu hoặc chuyển tiến độ giữa máy tính và iPhone mà không cần tài khoản: tải tệp sao lưu `.json` rồi mở trên máy kia.</p>
+        <button class="secondary" id="exportBtn">⬇ Xuất dữ liệu sao lưu (.json)</button>
+        <label class="muted" style="display:block;margin-top:10px">Khôi phục / Nhập từ tệp sao lưu JSON:
+          <input type="file" id="importFile" accept=".json,application/json">
+        </label>
+      </div>
+
       <div class="panel">
         <h4>Lịch sử kiểm tra gần nhất</h4>
         <div id="historyList"></div>
       </div>
-      <div class="panel">
-        <h4>Sao lưu &amp; Khôi phục dữ liệu (JSON)</h4>
-        <p class="muted">Xuất toàn bộ tiến độ, ghi chú và bản sao dự phòng V1 về máy; hoặc chọn tệp sao lưu để khôi phục.</p>
-        <button class="secondary" id="exportBtn">⬇ Xuất dữ liệu sao lưu (.json)</button>
-        <label class="muted" style="display:block;margin-top:10px">Khôi phục từ tệp sao lưu JSON:
-          <input type="file" id="importFile" accept=".json,application/json">
-        </label>
+
+      <div class="panel" id="authCard">
+        <h4>☁️ Đồng bộ đám mây qua Supabase (Tùy chọn)</h4>
+        <p class="muted">Không bắt buộc. Bạn chỉ cần dùng mục này nếu muốn tự động đồng bộ giữa máy tính và iPhone qua tài khoản email.</p>
+        <input id="email" type="email" autocomplete="email" placeholder="Email của bạn">
+        <input id="password" type="password" autocomplete="current-password" placeholder="Mật khẩu (tối thiểu 6 ký tự)">
+        <div class="row">
+          <button class="primary" id="loginBtn">Đăng nhập</button>
+          <button class="secondary" id="signupBtn">Đăng ký mới</button>
+        </div>
+        <button class="secondary" id="resetBtn">Quên mật khẩu? Gửi email đặt lại</button>
+        <div id="authMsg" class="status" aria-live="polite">Đang dùng chế độ lưu trực tiếp trên máy (không cần đăng nhập).</div>
       </div>
     </section>
   </section>
 </main>
 
-<div class="bottom">QIYUN 起运 V2 · Đồng bộ an toàn giữa máy tính và iPhone</div>
+<div class="bottom">QIYUN 起运 V2 · Học trực tiếp ngay lập tức trên máy tính &amp; iPhone</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 <script src="./curriculum.js"></script>

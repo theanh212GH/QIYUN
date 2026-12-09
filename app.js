@@ -22,11 +22,30 @@
     }
   }
 
-  // Hàm migration an toàn:
-  // 1. Chỉ chạy khi thiết bị hiện tại thực sự có dữ liệu V1 hợp lệ.
-  // 2. Nếu không có dữ liệu V1, KHÔNG đánh dấu đã migration (tránh bỏ sót dữ liệu trên máy tính khi đăng nhập iPhone trước).
-  // 3. Kiểm tra dữ liệu cloud trước khi ghi để không ghi đè dữ liệu cloud mới hơn và không tạo bản ghi trùng.
-  // 4. Chỉ đánh dấu hoàn tất sau khi Supabase xác nhận ghi thành công; tuyệt đối không xóa localStorage V1.
+  // Nạp dữ liệu V1 vào cache V2 cục bộ (không bao giờ xóa V1_KEY)
+  function mergeV1IntoLocalCache(localState, storage) {
+    const v1 = parseV1State(storage);
+    if (!v1) return { state: localState, importedV1: false };
+    let changed = false;
+    v1.completedDays.forEach((d) => {
+      if (!localState.progress[d] || !localState.progress[d].completed) {
+        localState.progress[d] = {
+          day_number: d,
+          completed: true,
+          score: d === 1 && v1.quizPassed ? 1 : 0,
+          progress_data: { migrated_from_v1: true, quizPassed: d === 1 ? v1.quizPassed : false }
+        };
+        changed = true;
+      }
+    });
+    if (v1.notes.trim() && !localState.notes[1]) {
+      localState.notes[1] = v1.notes.trim();
+      changed = true;
+    }
+    return { state: localState, importedV1: changed };
+  }
+
+  // Hàm migration an toàn lên Supabase (chỉ chạy khi người dùng chủ động đăng nhập đồng bộ)
   async function migrateV1ToCloud({ sb, user, storage }) {
     if (!sb || !user || !user.id) return { status: 'not_ready', message: '' };
     const markerKey = MIG_PREFIX + user.id;
@@ -61,10 +80,8 @@
     for (const dayNum of daysToMigrate) {
       const cloudRow = progMap.get(dayNum);
       const localCompleted = v1.completedDays.includes(dayNum);
-      if (cloudRow && cloudRow.completed) {
-        // Cloud đã đánh dấu hoàn thành -> giữ nguyên dữ liệu cloud mới hơn
-        continue;
-      }
+      if (cloudRow && cloudRow.completed) continue;
+
       const { error: upErr } = await sb.from('user_progress').upsert({
         user_id: user.id,
         day_number: dayNum,
@@ -106,13 +123,12 @@
     storage.setItem(markerKey, '1');
     return {
       status: 'migrated',
-      message: 'Đã chuyển an toàn dữ liệu V1 (Day 01 & ghi chú) lên tài khoản đám mây. Dữ liệu gốc trên máy vẫn được giữ nguyên làm bản dự phòng.'
+      message: 'Đã chuyển an toàn dữ liệu V1 (Day 01 & ghi chú) lên tài khoản đám mây. Dữ liệu gốc trên máy vẫn được giữ nguyên.'
     };
   }
 
-  // Xuất module cho kiểm thử Node.js
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { V1_KEY, MIG_PREFIX, CACHE_PREFIX, parseV1State, migrateV1ToCloud };
+    module.exports = { V1_KEY, MIG_PREFIX, CACHE_PREFIX, parseV1State, mergeV1IntoLocalCache, migrateV1ToCloud };
   }
 
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -128,28 +144,35 @@
   let lastAudioUrl = null;
 
   function getCacheKey() {
-    return CACHE_PREFIX + (user ? user.id : 'guest');
+    return CACHE_PREFIX + (user ? user.id : 'local');
   }
 
   function loadLocalCache() {
+    let base = { progress: {}, notes: {}, quizzes: [] };
     try {
-      const raw = localStorage.getItem(getCacheKey());
-      if (raw) return JSON.parse(raw);
+      const raw = localStorage.getItem(getCacheKey()) || localStorage.getItem(CACHE_PREFIX + 'local');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.progress) base = parsed;
+      }
     } catch {}
-    return { progress: {}, notes: {}, quizzes: [] };
+    const merged = mergeV1IntoLocalCache(base, localStorage);
+    if (merged.importedV1) {
+      try { localStorage.setItem(getCacheKey(), JSON.stringify(merged.state)); } catch {}
+    }
+    return merged.state;
   }
 
   function saveLocalCache() {
     try {
       localStorage.setItem(getCacheKey(), JSON.stringify(cloudState));
+      localStorage.setItem(CACHE_PREFIX + 'local', JSON.stringify(cloudState));
     } catch {}
   }
 
-  function setMsg(id, text, cls) {
+  function setMsg(id, text) {
     const el = $(id);
-    if (!el) return;
-    el.textContent = text;
-    if (cls) el.className = cls;
+    if (el) el.textContent = text;
   }
 
   function switchTab(tabId) {
@@ -423,12 +446,27 @@
       return;
     }
     listEl.innerHTML = items.map((q) => {
-      const dt = q.created_at ? new Date(q.created_at).toLocaleString('vi-VN') : 'Vừa lưu';
+      const dt = q.created_at ? new Date(q.created_at).toLocaleString('vi-VN') : 'Đã lưu';
       return `<div class="history-item"><b>Day ${String(q.day_number).padStart(2, '0')}</b> · Điểm: ${q.score}/1 <span class="muted">(${dt})</span></div>`;
     }).join('');
   }
 
-  // --- ĐỒNG BỘ SUPABASE ---
+  function updateAuthBannerUI() {
+    if (user) {
+      $('userEmail').textContent = `Đã đồng bộ: ${user.email}`;
+      $('syncBtn').classList.remove('hidden');
+      $('logoutBtn').classList.remove('hidden');
+      $('openSyncTabBtn').classList.add('hidden');
+    } else {
+      $('userEmail').textContent = 'Học trực tiếp trên máy (Không cần đăng nhập)';
+      $('syncState').textContent = 'Dữ liệu tự động lưu trên thiết bị này';
+      $('syncBtn').classList.add('hidden');
+      $('logoutBtn').classList.add('hidden');
+      $('openSyncTabBtn').classList.remove('hidden');
+    }
+  }
+
+  // --- ĐỒNG BỘ SUPABASE (TÙY CHỌN) ---
   async function syncAll() {
     if (!user || !sb) return;
     setMsg('syncState', 'Đang đồng bộ...');
@@ -448,24 +486,26 @@
       if (ne) throw ne;
       if (qe) throw qe;
 
-      const progMap = {};
-      (prog || []).forEach((r) => { progMap[r.day_number] = r; });
-
-      const notesMap = {};
-      (notes || []).forEach((n) => {
-        if (notesMap[n.day_number] === undefined) notesMap[n.day_number] = n.note || '';
+      const progMap = { ...cloudState.progress };
+      (prog || []).forEach((r) => {
+        if (!progMap[r.day_number] || r.completed) progMap[r.day_number] = r;
       });
 
-      cloudState = { progress: progMap, notes: notesMap, quizzes: quizzes || [] };
+      const notesMap = { ...cloudState.notes };
+      (notes || []).forEach((n) => {
+        if (n.note && !notesMap[n.day_number]) notesMap[n.day_number] = n.note;
+      });
+
+      cloudState = { progress: progMap, notes: notesMap, quizzes: quizzes || cloudState.quizzes || [] };
       saveLocalCache();
       renderOverviewAndStats();
       renderLesson();
-      setMsg('syncState', 'Đã đồng bộ ✓');
+      setMsg('syncState', 'Đã đồng bộ đám mây ✓');
     } catch (e) {
       cloudState = loadLocalCache();
       renderOverviewAndStats();
       renderLesson();
-      setMsg('syncState', 'Ngoại tuyến / lỗi đồng bộ: ' + (e.message || e));
+      setMsg('syncState', 'Đang lưu trên máy (chưa đồng bộ được: ' + (e.message || e) + ')');
     }
   }
 
@@ -473,7 +513,7 @@
     const lesson = window.QIYUN_CURRICULUM.getLesson(currentDay);
     const noteText = $('notesInput').value.trim();
     if (markComplete && !quizPassedCurrent && !(cloudState.progress[currentDay] && cloudState.progress[currentDay].completed)) {
-      alert('Hãy làm và bấm "Chấm câu trả lời" đúng trước khi đánh dấu hoàn thành bài nhé.');
+      alert('Hãy chọn đáp án và bấm "Chấm câu trả lời" đúng trước khi đánh dấu hoàn thành bài nhé.');
       return;
     }
 
@@ -485,11 +525,19 @@
       score: quizPassedCurrent ? 1 : 0,
       progress_data: { quizPassed: quizPassedCurrent }
     };
+    if (markComplete && quizPassedCurrent) {
+      cloudState.quizzes = [
+        { day_number: currentDay, score: 1, created_at: new Date().toISOString() },
+        ...(cloudState.quizzes || [])
+      ];
+    }
     saveLocalCache();
     renderOverviewAndStats();
+    renderLesson();
 
     if (!user || !sb) {
-      alert('Đã lưu tạm trên thiết bị. Hãy đăng nhập để đồng bộ lên đám mây.');
+      setMsg('syncState', `Đã lưu Day ${String(currentDay).padStart(2, '0')} trên thiết bị này ✓`);
+      alert(`Đã lưu thành công Day ${String(currentDay).padStart(2, '0')} trên thiết bị này!`);
       return;
     }
 
@@ -504,7 +552,6 @@
       }, { onConflict: 'user_id,day_number' });
       if (pe) throw pe;
 
-      // Cập nhật ghi chú an toàn: chỉ xóa cũ khi có ghi chú mới hoặc kiểm tra trước
       const { data: oldNotes, error: fe } = await sb.from('study_notes').select('id').eq('user_id', user.id).eq('day_number', currentDay);
       if (fe) throw fe;
       if (oldNotes && oldNotes.length) {
@@ -526,10 +573,10 @@
       }
 
       await syncAll();
-      alert(`Đã lưu thành công Day ${String(currentDay).padStart(2, '0')} lên tài khoản của bạn!`);
+      alert(`Đã lưu & đồng bộ Day ${String(currentDay).padStart(2, '0')} thành công!`);
     } catch (e) {
-      setMsg('syncState', 'Lỗi đồng bộ: ' + (e.message || e));
-      alert('Chưa đẩy lên đám mây được (' + (e.message || e) + '). Dữ liệu đã được giữ an toàn trên máy.');
+      setMsg('syncState', 'Đã lưu trên máy (chưa đẩy lên cloud: ' + (e.message || e) + ')');
+      alert('Đã lưu an toàn trên thiết bị này!');
     }
   }
 
@@ -538,7 +585,7 @@
     const payload = {
       app: 'QIYUN_V2',
       exportedAt: new Date().toISOString(),
-      email: user ? user.email : null,
+      email: user ? user.email : 'local',
       cloudState,
       v1Backup: parseV1State(localStorage)
     };
@@ -555,57 +602,41 @@
     try {
       const text = await file.text();
       const data = JSON.parse(text);
-      const imported = data.cloudState || null;
-      if (!imported || !imported.progress) {
-        alert('Tệp sao lưu không đúng định dạng QIYUN V2.');
+      // Hỗ trợ cả tệp sao lưu của V2 (cloudState) lẫn tệp sao lưu của V1 (completedDays)
+      if (data.cloudState && data.cloudState.progress) {
+        Object.keys(data.cloudState.progress).forEach((d) => {
+          const day = Number(d);
+          const cur = cloudState.progress[day];
+          if (!cur || (!cur.completed && data.cloudState.progress[d].completed)) {
+            cloudState.progress[day] = data.cloudState.progress[d];
+          }
+        });
+        if (data.cloudState.notes) {
+          Object.keys(data.cloudState.notes).forEach((d) => {
+            if (!cloudState.notes[d] && data.cloudState.notes[d]) cloudState.notes[d] = data.cloudState.notes[d];
+          });
+        }
+        if (Array.isArray(data.cloudState.quizzes) && !cloudState.quizzes.length) {
+          cloudState.quizzes = data.cloudState.quizzes;
+        }
+      } else if (Array.isArray(data.completedDays)) {
+        data.completedDays.forEach((d) => {
+          cloudState.progress[Number(d)] = { day_number: Number(d), completed: true, score: 1, progress_data: { quizPassed: Boolean(data.quizPassed) } };
+        });
+        if (data.notes && !cloudState.notes[1]) cloudState.notes[1] = data.notes;
+      } else {
+        alert('Tệp sao lưu không đúng định dạng QIYUN.');
         return;
       }
-      // Hợp nhất an toàn (không xóa dữ liệu đã hoàn thành hiện có)
-      Object.keys(imported.progress).forEach((d) => {
-        const day = Number(d);
-        const cur = cloudState.progress[day];
-        if (!cur || (!cur.completed && imported.progress[d].completed)) {
-          cloudState.progress[day] = imported.progress[d];
-        }
-      });
-      if (imported.notes) {
-        Object.keys(imported.notes).forEach((d) => {
-          if (!cloudState.notes[d] && imported.notes[d]) cloudState.notes[d] = imported.notes[d];
-        });
-      }
+
       saveLocalCache();
       renderOverviewAndStats();
       renderLesson();
-
-      if (user && sb) {
-        for (const d of Object.keys(cloudState.progress)) {
-          const r = cloudState.progress[d];
-          await sb.from('user_progress').upsert({
-            user_id: user.id,
-            day_number: Number(d),
-            completed: Boolean(r.completed),
-            score: r.score || 0,
-            progress_data: r.progress_data || {}
-          }, { onConflict: 'user_id,day_number' });
-        }
-        await syncAll();
-      }
-      alert('Đã khôi phục dữ liệu từ bản sao lưu thành công!');
+      if (user && sb) await syncAll();
+      alert('Đã khôi phục dữ liệu từ tệp sao lưu thành công!');
     } catch (e) {
       alert('Lỗi đọc tệp sao lưu: ' + (e.message || e));
     }
-  }
-
-  // --- KHỞI TẠO ỨNG DỤNG ---
-  async function showApp() {
-    $('authCard').classList.add('hidden');
-    $('recoveryCard').classList.add('hidden');
-    $('app').classList.remove('hidden');
-    $('userEmail').textContent = user.email || 'Đã đăng nhập';
-    cloudState = loadLocalCache();
-    renderOverviewAndStats();
-    renderLesson();
-    await syncAll();
   }
 
   function populateDaySelector() {
@@ -621,6 +652,8 @@
     document.querySelectorAll('nav button').forEach((b) => {
       b.addEventListener('click', () => switchTab(b.dataset.tab));
     });
+    $('openSyncTabBtn').addEventListener('click', () => switchTab('progress'));
+
     $('daySelect').addEventListener('change', (e) => {
       currentDay = Number(e.target.value);
       renderLesson();
@@ -658,9 +691,19 @@
     $('exportBtn').addEventListener('click', exportBackup);
     $('importFile').addEventListener('change', (e) => importBackup(e.target.files[0]));
 
+    // Hiển thị ứng dụng ngay lập tức bằng dữ liệu cục bộ (gồm cả V1 nếu có)
+    cloudState = loadLocalCache();
+    updateAuthBannerUI();
+    renderOverviewAndStats();
+    renderLesson();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Khởi tạo Supabase cho tính năng đồng bộ tùy chọn
     const cfg = window.QIYUN_CONFIG || {};
     if (!window.supabase || !cfg.supabaseUrl || !cfg.supabasePublishableKey || cfg.supabasePublishableKey.includes('PASTE_')) {
-      setMsg('authMsg', 'Chưa điền Supabase Publishable key trong config.js. Mở config.js và dán Publishable key (sb_publishable_...) vào.');
       return;
     }
 
@@ -678,7 +721,7 @@
         password,
         options: { emailRedirectTo: location.href.split('#')[0] }
       });
-      setMsg('authMsg', error ? error.message : 'Đã gửi email xác nhận. Hãy mở hộp thư, bấm liên kết xác nhận rồi quay lại đăng nhập.');
+      setMsg('authMsg', error ? error.message : 'Đã đăng ký! Nếu chưa bật tự xác nhận, hãy kiểm tra email rồi đăng nhập.');
     };
 
     $('loginBtn').onclick = async () => {
@@ -690,7 +733,7 @@
       }
       setMsg('authMsg', 'Đang đăng nhập...');
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) setMsg('authMsg', error.message);
+      setMsg('authMsg', error ? error.message : 'Đăng nhập đồng bộ thành công!');
     };
 
     $('resetBtn').onclick = async () => {
@@ -702,7 +745,7 @@
       const { error } = await sb.auth.resetPasswordForEmail(email, {
         redirectTo: location.href.split('#')[0]
       });
-      setMsg('authMsg', error ? error.message : 'Nếu email tồn tại, liên kết đặt lại mật khẩu đã được gửi vào hộp thư của bạn.');
+      setMsg('authMsg', error ? error.message : 'Đã gửi email đặt lại mật khẩu (nếu không bị giới hạn gửi mail).');
     };
 
     $('updatePassBtn').onclick = async () => {
@@ -715,8 +758,9 @@
       if (error) {
         setMsg('recoveryMsg', 'Lỗi cập nhật: ' + error.message);
       } else {
-        setMsg('recoveryMsg', 'Đổi mật khẩu thành công! Đang vào ứng dụng...');
-        setTimeout(() => showApp(), 800);
+        setMsg('recoveryMsg', 'Đổi mật khẩu thành công!');
+        $('recoveryCard').classList.add('hidden');
+        $('app').classList.remove('hidden');
       }
     };
 
@@ -726,30 +770,29 @@
 
     sb.auth.onAuthStateChange(async (event, session) => {
       if (event === 'PASSWORD_RECOVERY') {
-        $('authCard').classList.add('hidden');
         $('app').classList.add('hidden');
         $('recoveryCard').classList.remove('hidden');
         return;
       }
       if (session && session.user) {
         user = session.user;
-        await showApp();
+        updateAuthBannerUI();
+        cloudState = loadLocalCache();
+        await syncAll();
       } else {
         user = null;
-        $('app').classList.add('hidden');
-        $('recoveryCard').classList.add('hidden');
-        $('authCard').classList.remove('hidden');
+        updateAuthBannerUI();
+        cloudState = loadLocalCache();
+        renderOverviewAndStats();
+        renderLesson();
       }
     });
 
     const { data: { session } } = await sb.auth.getSession();
     if (session && session.user) {
       user = session.user;
-      await showApp();
-    }
-
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      updateAuthBannerUI();
+      await syncAll();
     }
   }
 

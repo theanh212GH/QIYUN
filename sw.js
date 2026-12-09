@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qiyun-v2-shell-2';
+const CACHE_NAME = 'qiyun-v2-shell-3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -31,8 +31,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== location.origin) return;
 
-  // Network-first for app shell so updates from GitHub Pages apply immediately,
-  // with automatic cache fallback when offline.
   event.respondWith(
     fetch(event.request)
       .then((response) => {
