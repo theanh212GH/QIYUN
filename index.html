@@ -1,146 +1,284 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#172b35">
-<meta name="description" content="QIYUN 起运 — chương trình học tiếng Nhật cá nhân 365 ngày">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>QIYUN 起运 · Japanese Academy</title>
-<style>
-:root{--ink:#172b35;--gold:#e9c98e;--muted:#6d7a80;--paper:#f5f6f4;--card:#fff;--line:#e5e9e7;--green:#247b60}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:#1c292e;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{background:var(--ink);color:white;padding:22px 18px 18px;border-radius:0 0 22px 22px}
-.brand{display:flex;justify-content:space-between;align-items:center}.brand h1{font-size:25px;letter-spacing:1px;margin:0}.brand small{color:#c7d0d1;display:block;font-size:10px;letter-spacing:1.4px}
-.pill{border:1px solid #64747a;color:var(--gold);padding:5px 9px;border-radius:20px;font-size:11px}
-.hero{margin-top:22px}.hero .eyebrow{color:var(--gold);font-size:11px;letter-spacing:1.4px}.hero h2{font-size:30px;margin:4px 0}.hero p{margin:0;color:#d1d9d9;font-size:13px}
-.progress{height:7px;background:#52616a;border-radius:10px;margin-top:13px;overflow:hidden}.progress span{display:block;height:100%;background:var(--gold);width:0}
-main{max-width:760px;margin:auto;padding:15px 14px 90px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 15px}.stat,.panel,.lesson-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px}
-.stat strong{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
-nav{display:flex;background:#e9edeb;padding:4px;border-radius:12px;gap:4px;margin:12px 0 16px}
-nav button{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:9px;font-weight:600;color:#59666a}
-nav button.active{background:white;color:var(--ink);box-shadow:0 1px 4px #0001}
-h3{font-size:19px;margin:8px 0 5px}h4{margin:0 0 7px;font-size:14px}
-.muted{color:var(--muted);font-size:13px}.tag{font-size:10px;color:var(--green);font-weight:700;letter-spacing:1px}
-.jp{font-size:25px;font-weight:700;margin:5px 0}.reading{color:var(--muted);font-size:13px}
-.sample{padding:13px 0;border-bottom:1px solid var(--line)}.sample:last-child{border:0}
-.translation{font-size:13px;margin-top:5px}.cn{color:#6e7b80;font-size:12px}
-button.primary,button.secondary{border:0;border-radius:11px;padding:12px 15px;font-weight:700;cursor:pointer}
-.primary{background:var(--ink);color:white;width:100%;margin-top:10px}.secondary{background:#edf1ef;color:var(--ink);width:100%;margin-top:8px}
-.choice{display:block;border:1px solid var(--line);border-radius:11px;padding:11px;margin:8px 0;cursor:pointer;background:white}
-.choice input{margin-right:8px;accent-color:var(--green)}
-.feedback{padding:12px;border-radius:11px;background:#edf3ef;margin-top:10px;font-size:13px}
-.word{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:11px 0;border-bottom:1px solid var(--line)}
-.word b{font-size:18px}.word small{display:block;color:var(--muted)}
-.hidden{display:none!important}.bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px}
-textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;min-height:70px}
-@media(min-width:600px){main{padding-top:22px}.hero h2{font-size:34px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#172b35">
+  <meta name="description" content="QIYUN 起运 V2 — Chương trình học tiếng Nhật cá nhân hóa 365 ngày đồng bộ đa thiết bị">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>QIYUN 起运 · Japanese Academy V2</title>
+  <style>
+    :root{--ink:#172b35;--gold:#e9c98e;--muted:#64748b;--paper:#f5f6f4;--card:#fff;--line:#e2e8f0;--green:#247b60;--blue:#1d4ed8}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:#1c292e;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    header{background:var(--ink);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+    .brand{display:flex;justify-content:space-between;align-items:center}
+    .brand h1{font-size:24px;letter-spacing:1px;margin:0}
+    .brand small{color:#c7d0d1;display:block;font-size:10px;letter-spacing:1.4px}
+    .pill{border:1px solid #64747a;color:var(--gold);padding:4px 10px;border-radius:20px;font-size:11px;white-space:nowrap}
+    .hero{margin-top:18px}
+    .hero .eyebrow{color:var(--gold);font-size:11px;letter-spacing:1.4px}
+    .hero h2{font-size:28px;margin:4px 0}
+    .hero p{margin:0;color:#d1d9d9;font-size:13px}
+    .progress{height:7px;background:#52616a;border-radius:10px;margin-top:12px;overflow:hidden}
+    .progress span{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+    main{max-width:820px;margin:auto;padding:15px 14px 90px}
+    .panel,.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+    .stat{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px}
+    .stat strong{display:block;font-size:18px}
+    .stat span{font-size:11px;color:var(--muted)}
+    nav{display:flex;background:#e9edeb;padding:4px;border-radius:12px;gap:4px;margin:12px 0 16px}
+    nav button{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:9px;font-weight:600;color:#59666a;cursor:pointer;font-size:13px}
+    nav button.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0001}
+    h3{font-size:18px;margin:6px 0 8px}
+    h4{margin:0 0 8px;font-size:15px}
+    .muted{color:var(--muted);font-size:13px}
+    .tag{font-size:11px;color:var(--green);font-weight:700;letter-spacing:.6px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .row>*{flex:1;min-width:120px}
+    .row-between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    input,textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font:inherit;margin:5px 0;background:#fff}
+    textarea{min-height:85px}
+    button.primary,button.secondary{border:0;border-radius:11px;padding:11px 14px;font-weight:700;cursor:pointer;font:inherit}
+    button.primary{background:var(--ink);color:#fff;width:100%;margin-top:8px}
+    button.secondary{background:#edf1ef;color:var(--ink);width:100%;margin-top:8px}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .icon-btn{border:1px solid var(--line);background:#f8fafc;color:var(--ink);border-radius:9px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+    .icon-btn:hover{background:#e2e8f0}
+    .status{padding:10px 12px;background:#eff6ff;border-radius:10px;color:#1e40af;margin:8px 0;font-size:13px}
+    .banner-ok{padding:10px 12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;color:#065f46;margin:8px 0;font-size:13px}
+    .sample{padding:12px 0;border-bottom:1px solid var(--line)}
+    .sample:last-child{border:0}
+    .jp{font-size:22px;font-weight:700;margin:2px 0}
+    .reading{color:var(--muted);font-size:13px}
+    .translation{font-size:14px;margin-top:4px;font-weight:500}
+    .cn{color:#475569;font-size:12px;margin-top:2px}
+    .word-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+    .word-row:last-child{border:0}
+    .word-row b{font-size:18px}
+    .word-row small{display:block;color:var(--muted);font-size:12px}
+    .choice{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:7px 0;cursor:pointer;background:#fff}
+    .choice input{width:auto;margin:0;accent-color:var(--green)}
+    .feedback{padding:11px;border-radius:10px;background:#edf3ef;margin-top:8px;font-size:13px}
+    .stage-card{cursor:pointer;transition:border-color .2s}
+    .stage-card:hover{border-color:var(--ink)}
+    .roadmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:10px}
+    .day-chip{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 0;font-size:12px;font-weight:600;cursor:pointer;color:#334155}
+    .day-chip.done{background:#d1fae5;border-color:#6ee7b7;color:#065f46}
+    .day-chip.current{border:2px solid var(--ink);font-weight:800}
+    .history-item{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+    .history-item:last-child{border:0}
+    .hidden{display:none!important}
+    .bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px}
+    @media(min-width:600px){main{padding-top:20px}.hero h2{font-size:32px}}
+  </style>
 </head>
 <body>
 <header>
- <div class="brand"><div><h1>QIYUN 起运</h1><small>YOUR PERSONAL JAPANESE ACADEMY</small></div><span class="pill">365-DAY PROGRAM</span></div>
- <div class="hero"><div class="eyebrow">YOUR JOURNEY STARTS HERE</div><h2 id="dayLabel">Day 01 / 365</h2><p>Foundation → Fluency → Professional Interpreter</p><div class="progress"><span id="progressBar"></span></div></div>
+  <div class="brand">
+    <div>
+      <h1>QIYUN 起运</h1>
+      <small>YOUR PERSONAL JAPANESE ACADEMY · V2</small>
+    </div>
+    <span class="pill">365-DAY PROGRAM</span>
+  </div>
+  <div class="hero">
+    <div class="eyebrow">06/12/2026 → 05/12/2027 · 10 PHÚT/NGÀY</div>
+    <h2 id="dayLabel">Day 01 / 365</h2>
+    <p>Foundation (N5) → Professional → Translation &amp; Interpretation (N1)</p>
+    <div class="progress"><span id="progressBar"></span></div>
+  </div>
 </header>
+
 <main>
- <section class="stats">
-  <div class="stat"><strong>10 phút</strong><span>Mục tiêu mỗi ngày</span></div>
-  <div class="stat"><strong id="completedCount">0 ngày</strong><span>Đã hoàn thành</span></div>
-  <div class="stat"><strong id="streakCount">0 ngày</strong><span>Chuỗi học hiện tại</span></div>
- </section>
- <nav>
-  <button class="active" data-tab="home">Tổng quan</button><button data-tab="study">Bài học</button><button data-tab="progress">Tiến độ</button>
- </nav>
- <section id="home" class="view">
-  <div class="panel">
-   <div class="tag">GIAI ĐOẠN 1 · FOUNDATION</div><h3>Củng cố nền tảng</h3>
-   <p class="muted">Ngày 1–60 · Xây phản xạ, củng cố kana, kanji và ngữ pháp căn bản.</p>
-   <ul class="muted"><li>Từ vựng và Kanji theo ngữ cảnh</li><li>Ngữ pháp Nhật – Trung – Việt</li><li>Nghe, nói và hội thoại công việc</li><li>Ôn tập chủ động theo lỗi sai</li></ul>
-  </div>
-  <h3>Lộ trình 365 ngày</h3>
-  <div class="panel"><b>01 · Foundation</b><p class="muted">Ngày 1–60 · Nền tảng và phản xạ</p></div>
-  <div class="panel"><b>02 · Elementary Communication</b><p class="muted">Ngày 61–120 · Giao tiếp độc lập</p></div>
-  <div class="panel"><b>03 · Professional Communication</b><p class="muted">Ngày 121–210 · Tiếng Nhật công việc</p></div>
-  <div class="panel"><b>04 · Advanced Japanese</b><p class="muted">Ngày 211–290 · Đọc hiểu và diễn đạt nâng cao</p></div>
-  <div class="panel"><b>05 · Translation & Interpretation</b><p class="muted">Ngày 291–365 · Biên phiên dịch</p></div>
-  <button class="primary" onclick="switchTab('study')">Bắt đầu bài học hôm nay</button>
- </section>
- <section id="study" class="view hidden">
-  <div class="tag">DAY 01 · 10 MINUTES</div><h3>Tự giới thiệu trong môi trường công việc</h3><p class="muted">自己紹介 · Jikoshoukai</p>
-  <div class="lesson-card">
-   <h4>Phần 1 · Mẫu câu</h4>
-   <div class="sample"><div class="jp">私はチャンです。</div><div class="reading">Watashi wa Chan desu.</div><div class="translation">Tôi là Chiang.</div><div class="cn">中文：我是 Chiang。</div></div>
-   <div class="sample"><div class="jp">中国語の通訳をしています。</div><div class="reading">Chuugokugo no tsuuyaku o shiteimasu.</div><div class="translation">Tôi làm công việc phiên dịch tiếng Trung.</div><div class="cn">中文：我从事中文口译工作。</div></div>
-   <div class="sample"><div class="jp">どうぞよろしくお願いします。</div><div class="reading">Douzo yoroshiku onegaishimasu.</div><div class="translation">Rất mong được hợp tác / mong được giúp đỡ.</div><div class="cn">中文：请多多关照。</div></div>
-  </div>
-  <div class="panel" style="margin-top:12px"><h4>Ngữ pháp · は và です</h4><p class="muted"><b>私は</b>: 私 (tôi) + は (trợ từ chủ đề, đọc là wa). <b>です</b>: dạng lịch sự tương đương “là”. Không dịch は thành một từ riêng trong tiếng Việt.</p><p class="cn">中文对照：私はチャンです。≈ 我是 Chiang。日语的「は」提示主题，不是简单对应一个中文词。</p></div>
-  <div class="panel" style="margin-top:12px"><h4>Phần 2 · Từ vựng</h4>
-   <div class="word"><div><b>通訳</b><small>つうやく · Tsuuyaku</small></div><div>Phiên dịch nói<small>中文：口译</small></div></div>
-   <div class="word"><div><b>翻訳</b><small>ほんやく · Honyaku</small></div><div>Dịch văn bản<small>中文：笔译</small></div></div>
-   <div class="word"><div><b>会社</b><small>かいしゃ · Kaisha</small></div><div>Công ty<small>中文：公司</small></div></div>
-   <div class="word"><div><b>担当</b><small>たんとう · Tantou</small></div><div>Phụ trách<small>中文：负责</small></div></div>
-  </div>
-  <div class="panel" style="margin-top:12px">
-   <h4>Phần 3 · Kiểm tra phản xạ</h4><p>「中国語の通訳をしています」 nghĩa là gì?</p>
-   <label class="choice"><input type="radio" name="q" value="a"> Tôi đang học tiếng Trung.</label>
-   <label class="choice"><input type="radio" name="q" value="b"> Tôi làm nghề phiên dịch tiếng Trung.</label>
-   <label class="choice"><input type="radio" name="q" value="c"> Tôi làm việc tại công ty Trung Quốc.</label>
-   <div id="feedback" class="feedback hidden"></div>
-   <button class="secondary" onclick="grade()">Chấm câu trả lời</button>
-   <h4 style="margin-top:16px">Ghi chú cá nhân</h4><textarea id="notes" placeholder="Ghi lại từ mới hoặc chỗ chưa hiểu..."></textarea>
-   <button class="primary" id="finishBtn" onclick="finishLesson()">Hoàn thành Day 01</button>
-  </div>
- </section>
- <section id="progress" class="view hidden">
-  <div class="panel"><h3>Hồ sơ học tập</h3><p class="muted">Dữ liệu được lưu trên thiết bị này bằng bộ nhớ trình duyệt.</p><p>Ngày hoàn thành: <b id="pCompleted">0</b></p><p>Ngày bắt đầu: <b>06/12/2026</b></p><p>Mục tiêu kết thúc: <b>05/12/2027</b></p><p>Ghi chú Day 01:</p><div id="savedNotes" class="muted">Chưa có ghi chú.</div></div>
-  <div class="panel"><h4>Định hướng năng lực</h4><p class="muted">Giao tiếp · Đọc hiểu · Viết · Nghe · Biên dịch · Phiên dịch · JLPT N5–N1.</p><p class="muted">Lưu ý: hoàn thành 365 ngày là mục tiêu học tập, không phải cam kết đạt N1 hoặc trình độ phiên dịch chuyên nghiệp trong thời hạn này.</p></div>
-  <button class="secondary" onclick="exportData()">Xuất dữ liệu học tập</button>
- </section>
+  <!-- ĐĂNG NHẬP / ĐĂNG KÝ -->
+  <section class="panel" id="authCard">
+    <h3>🔐 Tài khoản học tập</h3>
+    <p class="muted">Dùng cùng một email trên máy tính và iPhone để đồng bộ tiến độ, ghi chú và kết quả kiểm tra.</p>
+    <input id="email" type="email" autocomplete="email" placeholder="Email của bạn">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Mật khẩu (tối thiểu 6 ký tự)">
+    <div class="row">
+      <button class="primary" id="loginBtn">Đăng nhập</button>
+      <button class="secondary" id="signupBtn">Đăng ký mới</button>
+    </div>
+    <button class="secondary" id="resetBtn">Quên mật khẩu? Gửi email đặt lại</button>
+    <div id="authMsg" class="status" aria-live="polite">Nhập email và mật khẩu để bắt đầu.</div>
+  </section>
+
+  <!-- ĐẶT LẠI MẬT KHẨU -->
+  <section class="panel hidden" id="recoveryCard">
+    <h3>🔑 Đặt lại mật khẩu mới</h3>
+    <p class="muted">Nhập mật khẩu mới cho tài khoản QIYUN của bạn.</p>
+    <input id="newPassword" type="password" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)">
+    <button class="primary" id="updatePassBtn">Lưu mật khẩu mới</button>
+    <div id="recoveryMsg" class="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ỨNG DỤNG CHÍNH -->
+  <section id="app" class="hidden">
+    <div class="panel">
+      <div class="row-between">
+        <div>
+          <span class="muted">Tài khoản:</span> <b id="userEmail"></b>
+          <div class="muted" id="syncState">Chưa đồng bộ</div>
+        </div>
+        <div class="row" style="flex:0 0 auto;min-width:190px">
+          <button class="icon-btn" id="syncBtn">🔄 Đồng bộ</button>
+          <button class="icon-btn" id="logoutBtn">Đăng xuất</button>
+        </div>
+      </div>
+      <div id="migrationBanner" class="banner-ok hidden"></div>
+    </div>
+
+    <section class="stats">
+      <div class="stat"><strong>10 phút</strong><span>Mục tiêu mỗi ngày</span></div>
+      <div class="stat"><strong id="completedCount">0 ngày</strong><span>Đã hoàn thành</span></div>
+      <div class="stat"><strong id="streakCount">0 ngày</strong><span>Chuỗi ngày liên tiếp</span></div>
+    </section>
+
+    <nav>
+      <button class="active" data-tab="home">Tổng quan</button>
+      <button data-tab="study">Bài học</button>
+      <button data-tab="roadmap">Lộ trình 365</button>
+      <button data-tab="progress">Tiến độ &amp; Sao lưu</button>
+    </nav>
+
+    <!-- TAB 1: TỔNG QUAN -->
+    <section id="home" class="view">
+      <div class="panel">
+        <div class="tag">MỤC TIÊU CÁ NHÂN HÓA</div>
+        <h3>Từ nền tảng đến ứng dụng công việc</h3>
+        <p class="muted">Lộ trình 365 ngày tích hợp Từ vựng, Kanji, Ngữ pháp, Nghe – Nói – Đọc – Viết, Tiếng Nhật thương mại và Biên phiên dịch (đối chiếu Việt – Trung – Anh).</p>
+        <button class="primary" id="jumpTodayBtn">Tiếp tục bài học hôm nay</button>
+      </div>
+      <h3>5 Giai đoạn phát triển năng lực</h3>
+      <div id="stageCards"></div>
+    </section>
+
+    <!-- TAB 2: BÀI HỌC -->
+    <section id="study" class="view hidden">
+      <div class="panel">
+        <div class="row">
+          <button class="icon-btn" id="prevDayBtn">← Ngày trước</button>
+          <select id="daySelect" aria-label="Chọn ngày học"></select>
+          <button class="icon-btn" id="nextDayBtn">Ngày sau →</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="tag" id="lessonTag">DAY 01</div>
+        <h3 id="lessonTitle"></h3>
+        <p class="muted" id="lessonSubtitle"></p>
+
+        <div class="row" style="margin-top:10px;align-items:flex-end">
+          <div>
+            <label class="muted" for="speechRate">Tốc độ phát âm mẫu</label>
+            <select id="speechRate">
+              <option value="0.75">0.75x (Chậm rõ)</option>
+              <option value="1" selected>1.0x (Chuẩn)</option>
+              <option value="1.25">1.25x (Nhanh)</option>
+            </select>
+          </div>
+          <button class="secondary" id="playAllDialogue" style="margin-top:0">🔊 Nghe toàn bộ hội thoại / mẫu câu</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4>Phần 1 · Mẫu câu &amp; Hội thoại (Nhật – Việt – Trung – Anh)</h4>
+        <div id="samplesBox"></div>
+      </div>
+
+      <div class="panel">
+        <h4 id="grammarTitle">Ngữ pháp</h4>
+        <p class="muted" id="grammarVi"></p>
+        <p class="cn" id="grammarCn"></p>
+      </div>
+
+      <div class="panel">
+        <h4>Phần 2 · Từ vựng &amp; Kanji</h4>
+        <div id="vocabBox"></div>
+      </div>
+
+      <div class="panel">
+        <h4>Phần 3 · Luyện Nói, Ghi âm &amp; Nhận diện giọng nói</h4>
+        <div class="row">
+          <button class="primary" id="recordBtn" style="margin-top:0">🎙️ Bắt đầu ghi âm</button>
+          <button class="secondary" id="stopRecordBtn" style="margin-top:0" disabled>⏹ Dừng ghi âm</button>
+        </div>
+        <audio id="playback" controls class="hidden" style="width:100%;margin-top:10px"></audio>
+        <button class="secondary" id="speechBtn">🗣 Nhận diện giọng nói tiếng Nhật (ja-JP)</button>
+        <div id="speechResult" class="status">Ghi âm để tự nghe lại và so sánh với giọng mẫu; nhận diện giọng nói tùy thuộc trình duyệt (iPhone Safari có thể hạn chế).</div>
+      </div>
+
+      <div class="panel">
+        <h4>Phần 4 · Đọc hiểu &amp; Luyện viết / Biên dịch</h4>
+        <p class="muted"><b>Đọc:</b> <span id="practiceReading"></span></p>
+        <p class="muted"><b>Viết / Dịch:</b> <span id="practiceWriting"></span></p>
+      </div>
+
+      <div class="panel">
+        <h4>Phần 5 · Kiểm tra phản xạ &amp; Ghi chú</h4>
+        <p id="quizQuestion" style="font-weight:600"></p>
+        <div id="quizOptions"></div>
+        <div id="quizFeedback" class="feedback hidden"></div>
+        <button class="secondary" id="gradeBtn">Chấm câu trả lời</button>
+
+        <h4 style="margin-top:16px">Ghi chú cá nhân (đồng bộ theo ngày)</h4>
+        <textarea id="notesInput" placeholder="Ghi lại từ mới, câu tự viết hoặc điểm cần ôn..."></textarea>
+        <div class="row">
+          <button class="secondary" id="saveNotesBtn">Lưu ghi chú</button>
+          <button class="primary" id="finishDayBtn">Lưu &amp; Hoàn thành bài</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LỘ TRÌNH 365 NGÀY -->
+    <section id="roadmap" class="view hidden">
+      <div class="panel">
+        <h3>Bản đồ 365 ngày (06/12/2026 – 05/12/2027)</h3>
+        <p class="muted">Chọn giai đoạn hoặc bấm trực tiếp vào bất kỳ ngày nào để học hoặc ôn tập.</p>
+        <select id="stageFilter">
+          <option value="0">Tất cả 365 ngày</option>
+          <option value="1">Giai đoạn 1 · Foundation N5 (Ngày 1–60)</option>
+          <option value="2">Giai đoạn 2 · Elementary N4 (Ngày 61–120)</option>
+          <option value="3">Giai đoạn 3 · Professional N3 (Ngày 121–210)</option>
+          <option value="4">Giai đoạn 4 · Advanced N2 (Ngày 211–290)</option>
+          <option value="5">Giai đoạn 5 · Interpreter N1 (Ngày 291–365)</option>
+        </select>
+        <div id="roadmapGrid" class="roadmap-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TIẾN ĐỘ & SAO LƯU -->
+    <section id="progress" class="view hidden">
+      <div class="panel">
+        <h3>Hồ sơ học tập &amp; Đồng bộ</h3>
+        <p>Tiến độ hoàn thành: <b id="pCompleted">0 / 365</b></p>
+        <p>Số lượt kiểm tra đã lưu: <b id="pQuizzes">0 lượt</b></p>
+        <p class="muted">Thời gian chương trình: <b>06/12/2026</b> đến <b>05/12/2027</b>. Định hướng JLPT N5–N1 làm thước đo năng lực.</p>
+      </div>
+      <div class="panel">
+        <h4>Lịch sử kiểm tra gần nhất</h4>
+        <div id="historyList"></div>
+      </div>
+      <div class="panel">
+        <h4>Sao lưu &amp; Khôi phục dữ liệu (JSON)</h4>
+        <p class="muted">Xuất toàn bộ tiến độ, ghi chú và bản sao dự phòng V1 về máy; hoặc chọn tệp sao lưu để khôi phục.</p>
+        <button class="secondary" id="exportBtn">⬇ Xuất dữ liệu sao lưu (.json)</button>
+        <label class="muted" style="display:block;margin-top:10px">Khôi phục từ tệp sao lưu JSON:
+          <input type="file" id="importFile" accept=".json,application/json">
+        </label>
+      </div>
+    </section>
+  </section>
 </main>
-<div class="bottom">QIYUN 起运 · Học đều mỗi ngày, tiến xa từng bước</div>
-<script>
-const KEY='qiyun-progress-v1';
-const initial={completedDays:[],notes:'',quizPassed:false,started:'2026-12-06'};
-let state=JSON.parse(localStorage.getItem(KEY)||'null')||initial;
-function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
-function render(){
- const n=state.completedDays.length;
- document.getElementById('completedCount').textContent=n+' ngày';
- document.getElementById('pCompleted').textContent=n;
- document.getElementById('progressBar').style.width=(n/365*100)+'%';
- document.getElementById('dayLabel').textContent='Day '+String(Math.min(n+1,365)).padStart(2,'0')+' / 365';
- document.getElementById('savedNotes').textContent=state.notes||'Chưa có ghi chú.';
- document.getElementById('notes').value=state.notes||'';
- document.getElementById('finishBtn').textContent=state.completedDays.includes(1)?'Đã hoàn thành Day 01':'Hoàn thành Day 01';
- document.getElementById('finishBtn').disabled=state.completedDays.includes(1);
- document.getElementById('streakCount').textContent=n?'1 ngày':'0 ngày';
-}
-function switchTab(tab){
- document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
- document.getElementById(tab).classList.remove('hidden');
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-function grade(){
- const val=document.querySelector('input[name="q"]:checked')?.value;
- const f=document.getElementById('feedback');f.classList.remove('hidden');
- if(!val){f.textContent='Chọn một đáp án trước nhé.';return;}
- state.quizPassed=val==='b';save();
- f.textContent=val==='b'?'Chính xác! 通訳 là phiên dịch nói. Tốt lắm!':'Chưa đúng. Đáp án đúng là B: Tôi làm nghề phiên dịch tiếng Trung.';
-}
-function finishLesson(){
- if(!state.quizPassed){alert('Hãy trả lời đúng câu kiểm tra trước khi hoàn thành bài.');return;}
- state.notes=document.getElementById('notes').value;
- if(!state.completedDays.includes(1))state.completedDays.push(1);
- save();alert('Đã ghi nhận hoàn thành Day 01 trên thiết bị này.');
-}
-document.getElementById('notes').addEventListener('input',e=>{state.notes=e.target.value;localStorage.setItem(KEY,JSON.stringify(state));});
-function exportData(){
- const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='qiyun-learning-progress.json';a.click();URL.revokeObjectURL(a.href);
-}
-render();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script>
-</body></html>
+
+<div class="bottom">QIYUN 起运 V2 · Đồng bộ an toàn giữa máy tính và iPhone</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script src="./curriculum.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
